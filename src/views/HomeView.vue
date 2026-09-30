@@ -59,7 +59,11 @@ async function answer(participating: boolean) {
     edition.value = await setRegistration(participating)
   } catch (e) {
     error.value = e instanceof ApiError ? e.message : "Ta réponse n'a pas été enregistrée."
-    if (e instanceof ApiError && e.code === 'REGISTRATION_CLOSED') closed.value = true
+    if (e instanceof ApiError && e.code === 'REGISTRATION_CLOSED') {
+      // L'admin a peut-être tiré en avance : on recharge tout de suite pour afficher la cible.
+      closed.value = true
+      void refresh()
+    }
   } finally {
     saving.value = false
   }
