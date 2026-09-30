@@ -1,0 +1,49 @@
+:root {
+  --night-950: #070d1a;
+  --night-900: #0c1628;
+  --night-800: #13203a;
+  --night-700: #1c2d4d;
+  --night-600: #2a3f66;
+
+  --cream-50: #fffaf0;
+  --cream-100: #f7eddb;
+  --cream-200: #eadcc0;
+  --cream-400: #c9b48d;
+
+  --ink-900: #1b1f2a;
+  --ink-600: #4c5466;
+
+  --gold-300: #f3d08a;
+  --gold-400: #e8b85c;
+  --gold-600: #b9852a;
+
+  --berry-400: #e0564a;
+  --berry-500: #c8372c;
+  --berry-600: #a52a21;
+
+  --pine-300: #8fd3b3;
+  --pine-400: #58b08a;
+  --pine-600: #2d7254;
+
+  --text: #f3ecdf;
+  --text-muted: #b1bbcf;
+  --text-faint: #8190ab;
+  --line: rgb(207 224 245 / 0.12);
+
+  /* Ficelle des étiquettes de cadeau */
+  --twine: #c9a46a;
+
+  --font-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  --font-body: 'Figtree', 'Segoe UI', system-ui, sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 24px 48px -24px rgb(0 0 0 / 0.75);
+  --shadow-paper: 0 2px 0 rgb(0 0 0 / 0.08), 0 22px 40px -22px rgb(0 0 0 / 0.8);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  color-scheme: dark;
+}
