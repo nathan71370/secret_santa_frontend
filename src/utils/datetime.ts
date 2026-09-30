@@ -23,3 +23,15 @@ export function toLocalInput(iso: string): string {
 export function fromLocalInput(value: string): string {
   return new Date(value).toISOString()
 }
+
+/** Comme fromLocalInput, mais renvoie null pour une valeur vide ou invalide au lieu de lever. */
+export function parseLocalInput(value: string): string | null {
+  if (!value) return null
+  const d = new Date(value)
+  return Number.isNaN(d.getTime()) ? null : d.toISOString()
+}
+
+/** Borne `max` d'un datetime-local : le 31 décembre 23:59 de l'année en cours. */
+export function endOfYearLocalInput(now: Date = new Date()): string {
+  return `${now.getFullYear()}-12-31T23:59`
+}
