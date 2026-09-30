@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import CountdownClock from '@/components/CountdownClock.vue'
 import EditionForm from './admin/EditionForm.vue'
+import { editionChanges } from './admin/editionChanges'
 import LegacyImport from './admin/LegacyImport.vue'
 import MailStatusTable from './admin/MailStatusTable.vue'
 import RegistrationsTable from './admin/RegistrationsTable.vue'
@@ -101,8 +102,16 @@ async function run(action: () => Promise<unknown>, success: string, fallback: st
 const onCreate = (data: { budgetEur: number; deadline: string }) =>
   run(() => createEdition(data), 'Édition créée : l’annonce part à tout le monde.', 'Création impossible.')
 
-const onPatch = (data: { budgetEur: number; deadline: string }) =>
-  run(() => patchEdition(data), 'Édition mise à jour.', 'Mise à jour impossible.')
+async function onPatch(data: { budgetEur: number; deadline: string }) {
+  if (!edition.value) return
+  const changes = editionChanges(edition.value, data)
+  if (Object.keys(changes).length === 0) {
+    error.value = ''
+    flash.value = 'Rien à enregistrer.'
+    return
+  }
+  await run(() => patchEdition(changes), 'Édition mise à jour.', 'Mise à jour impossible.')
+}
 
 async function onRegistration(playerId: number, value: boolean | null) {
   const row = directory.value.find((r) => r.playerId === playerId)
