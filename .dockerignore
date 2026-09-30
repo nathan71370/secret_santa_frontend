@@ -2,3 +2,6 @@ node_modules
 dist
 docs
 .git
+.superpowers
+.env*
+coverage
