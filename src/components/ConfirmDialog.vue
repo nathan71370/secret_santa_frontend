@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { onMounted, ref, useId, watch } from 'vue'
 
 const props = defineProps<{
   open: boolean
@@ -11,22 +11,24 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ confirm: []; cancel: [] }>()
 const dialog = ref<HTMLDialogElement | null>(null)
+const titleId = useId()
 
-watch(
-  () => props.open,
-  (open) => {
-    if (!dialog.value) return
-    if (open && !dialog.value.open) dialog.value.showModal()
-    if (!open && dialog.value.open) dialog.value.close()
-  },
-  { flush: 'post' },
-)
+function sync(open: boolean) {
+  if (!dialog.value) return
+  if (open && !dialog.value.open) dialog.value.showModal()
+  if (!open && dialog.value.open) dialog.value.close()
+}
+
+// `immediate` s'exécute avant que la ref du <dialog> existe : onMounted ouvre
+// un dialogue monté directement avec open=true.
+watch(() => props.open, sync, { flush: 'post', immediate: true })
+onMounted(() => sync(props.open))
 </script>
 
 <template>
-  <dialog ref="dialog" class="dialog" @cancel.prevent="emit('cancel')">
+  <dialog ref="dialog" class="dialog" :aria-labelledby="titleId" @cancel.prevent="emit('cancel')">
     <form method="dialog" class="stack" @submit.prevent="emit('confirm')">
-      <h2>{{ title }}</h2>
+      <h2 :id="titleId">{{ title }}</h2>
       <div class="stack body"><slot /></div>
       <div class="row actions">
         <button type="button" class="btn btn--ghost" :disabled="busy" @click="emit('cancel')">Annuler</button>
@@ -42,6 +44,7 @@ watch(
 .dialog {
   width: min(480px, 100% - 32px);
   max-height: calc(100dvh - 32px);
+  overflow-y: auto;
   padding: 28px;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);

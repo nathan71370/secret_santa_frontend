@@ -8,7 +8,7 @@ const session = useSession()
 <template>
   <header class="header">
     <div class="header__inner">
-      <RouterLink to="/" class="brand">
+      <RouterLink to="/" class="brand" aria-label="Secret Santa, accueil">
         <span class="brand__mark" aria-hidden="true">✦</span>
         <span class="brand__name">Secret Santa</span>
       </RouterLink>
@@ -83,8 +83,15 @@ const session = useSession()
 .me { display: inline-flex; flex: none; text-decoration: none; border-radius: 50%; transition: transform 160ms var(--ease-out); }
 .me:hover { transform: scale(1.06); }
 @media (max-width: 480px) {
-  .brand__name { display: none; }
-  .header__inner { gap: 10px; }
-  .nav__link { padding: 8px 10px; }
+  /* Nom masqué visuellement ; le lien garde son nom accessible (aria-label). */
+  .brand__name {
+    position: absolute;
+    width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .header__inner { gap: 8px; }
+  /* Les trois liens tiennent à 360 px sans défilement caché. */
+  .nav { gap: 0; }
+  .nav__link { padding: 8px 9px; font-size: 0.86rem; }
 }
 </style>
