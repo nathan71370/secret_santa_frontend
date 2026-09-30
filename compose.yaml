@@ -1,0 +1,30 @@
+services:
+  secret-santa-frontend:
+    build: .
+    image: secret-santa-frontend:latest
+    # Pas de container_name : Komodo nomme les conteneurs d'après le Stack.
+    restart: unless-stopped
+
+    networks:
+      - traefik
+
+    # Même hôte que le backend. Le routeur du backend (`PathPrefix(/api)`,
+    # priorité 100) passe avant celui-ci : tout ce qui n'est pas /api arrive ici.
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.secret-santa-frontend.rule=Host(`${SANTA_HOST:-santa.limperiam.com}`)"
+      - "traefik.http.routers.secret-santa-frontend.entrypoints=websecure"
+      - "traefik.http.routers.secret-santa-frontend.tls=true"
+      - "traefik.http.routers.secret-santa-frontend.priority=1"
+      - "traefik.http.services.secret-santa-frontend.loadbalancer.server.port=80"
+
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  traefik:
+    external: true
+    name: traefik
