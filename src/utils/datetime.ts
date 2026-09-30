@@ -19,12 +19,7 @@ export function toLocalInput(iso: string): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
-/** Valeur d'un <input type="datetime-local"> → ISO UTC. */
-export function fromLocalInput(value: string): string {
-  return new Date(value).toISOString()
-}
-
-/** Comme fromLocalInput, mais renvoie null pour une valeur vide ou invalide au lieu de lever. */
+/** Valeur d'un <input type="datetime-local"> → ISO UTC, ou null pour une valeur vide ou invalide. */
 export function parseLocalInput(value: string): string | null {
   if (!value) return null
   const d = new Date(value)
