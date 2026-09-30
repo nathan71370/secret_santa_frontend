@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useSession } from './stores/session'
+import { clearChunkReloadFlag, reloadOnChunkError } from './utils/chunkReload'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -28,4 +29,12 @@ router.beforeEach(async (to) => {
   // En panne (`error`), on laisse passer : App.vue affiche le message.
   if (to.meta.admin && !session.me?.isAdmin) return { name: 'home' }
   return true
+})
+
+// Après un déploiement, les anciens chunks disparaissent : on recharge la page visée une fois.
+router.onError((err, to) => {
+  reloadOnChunkError(err, to.fullPath)
+})
+router.afterEach((_to, _from, failure) => {
+  if (!failure) clearChunkReloadFlag()
 })
