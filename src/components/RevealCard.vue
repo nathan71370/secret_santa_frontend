@@ -1,24 +1,26 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import PlayerAvatar from './PlayerAvatar.vue'
 import type { PlayerRef } from '@/api/types'
 
-const props = defineProps<{ target: PlayerRef; year: number }>()
+const props = defineProps<{ target: PlayerRef; year: number; playerId: number }>()
 
-const key = `santa-revealed-${props.year}`
-function readRevealed(): boolean {
+/** Par année et par joueur : sur un navigateur partagé, chacun ouvre son propre paquet. */
+const key = computed(() => `santa-revealed-${props.year}-${props.playerId}`)
+function readRevealed(k: string): boolean {
   try {
-    return localStorage.getItem(key) === '1'
+    return localStorage.getItem(k) === '1'
   } catch {
     return false
   }
 }
-const revealed = ref(readRevealed())
+const revealed = ref(false)
+watch(key, (k) => (revealed.value = readRevealed(k)), { immediate: true })
 
 function reveal() {
   revealed.value = true
   try {
-    localStorage.setItem(key, '1')
+    localStorage.setItem(key.value, '1')
   } catch {
     /* navigation privée : on oublie simplement */
   }
