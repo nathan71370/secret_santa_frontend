@@ -25,8 +25,13 @@ const edition = ref<Edition | null>(null)
 const directory = ref<DirectoryEntry[]>([])
 const mails = ref<MailRow[]>([])
 const loading = ref(true)
+/** L'édition elle-même n'a pas pu être chargée : on ne sait pas s'il y en a une. */
+const loadFailed = ref(false)
+const reloading = ref(false)
 const busy = ref(false)
 const error = ref('')
+/** Échec de l'annuaire SSO : affiché dans sa section, sans masquer l'édition. */
+const directoryError = ref('')
 const flash = ref('')
 
 const confirmDraw = ref(false)
@@ -42,15 +47,38 @@ function fail(e: unknown, fallback: string) {
 
 async function load() {
   error.value = ''
+  reloading.value = true
   try {
-    const [e, d] = await Promise.all([getCurrentEdition(), getDirectory()])
-    edition.value = e
-    directory.value = d
-    mails.value = e?.status === 'drawn' ? await getMails() : []
-  } catch (e) {
-    fail(e, "Impossible de charger l'administration.")
+    let current: Edition | null
+    try {
+      current = await getCurrentEdition()
+    } catch (e) {
+      loadFailed.value = true
+      fail(e, "Impossible de charger l'administration.")
+      return
+    }
+    loadFailed.value = false
+    edition.value = current
+    if (current?.status === 'drawn') {
+      directory.value = []
+      await refreshMails()
+    } else {
+      mails.value = []
+      // L'annuaire ne sert qu'au tableau des inscriptions (édition ouverte ou en échec).
+      if (current) await loadDirectory()
+    }
   } finally {
     loading.value = false
+    reloading.value = false
+  }
+}
+
+async function loadDirectory() {
+  directoryError.value = ''
+  try {
+    directory.value = await getDirectory()
+  } catch (e) {
+    directoryError.value = e instanceof ApiError ? e.message : "Impossible de charger la liste des comptes."
   }
 }
 
@@ -158,8 +186,17 @@ onMounted(load)
       <p v-if="error && error !== edition?.failureReason" class="notice notice--error" role="alert">{{ error }}</p>
       <p v-if="flash" class="notice notice--success" role="status">{{ flash }}</p>
 
+      <!-- Édition illisible : surtout pas le formulaire de création. -->
+      <section v-if="!edition && loadFailed" class="card stack">
+        <h2>Le pôle Nord ne répond pas</h2>
+        <p class="muted">Impossible de savoir où en est l'édition {{ new Date().getFullYear() }} pour l'instant.</p>
+        <div class="row">
+          <button type="button" class="btn btn--primary" :disabled="reloading" @click="load">Réessayer</button>
+        </div>
+      </section>
+
       <!-- Pas d'édition -->
-      <section v-if="!edition" class="card stack">
+      <section v-else-if="!edition" class="card stack">
         <h2>Lancer l'édition {{ new Date().getFullYear() }}</h2>
         <p class="muted">Un mail d'annonce part à tous les comptes ayant accès à l'app. Relance automatique 48&nbsp;h avant la fin, tirage automatique à l'heure dite.</p>
         <EditionForm submit-label="Ouvrir les inscriptions" :busy="busy" @submit="onCreate" />
@@ -204,7 +241,11 @@ onMounted(load)
         <section v-if="edition.status !== 'drawn'" class="card stack">
           <h2>Qui participe&nbsp;?</h2>
           <p class="muted">Tu peux répondre à la place de quelqu'un qui ne passera pas sur le site.</p>
-          <RegistrationsTable :rows="directory" :disabled="busy || edition.status !== 'open'" @change="onRegistration" />
+          <p v-if="directoryError" class="notice notice--error" role="alert">{{ directoryError }}</p>
+          <div v-if="directoryError" class="row">
+            <button type="button" class="btn btn--ghost btn--sm" @click="loadDirectory">Réessayer</button>
+          </div>
+          <RegistrationsTable v-else :rows="directory" :disabled="busy || edition.status !== 'open'" @change="onRegistration" />
         </section>
 
         <!-- Mails -->
@@ -213,7 +254,7 @@ onMounted(load)
           <p class="muted">Chaque participant reçoit sa cible par mail. Tu vois seulement si l'envoi a réussi, jamais qui offre à qui.</p>
           <MailStatusTable :rows="mails" @resend="onResend" />
           <div class="row">
-            <button type="button" class="btn btn--ghost btn--sm" @click="load">Actualiser</button>
+            <button type="button" class="btn btn--ghost btn--sm" @click="refreshMails">Actualiser</button>
             <button type="button" class="btn btn--danger btn--sm" :disabled="busy" @click="openCancel">Annuler le tirage…</button>
           </div>
         </section>
