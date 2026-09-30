@@ -68,6 +68,45 @@ describe('api', () => {
     expect(redirect).not.toHaveBeenCalled()
   })
 
+  it('200 en HTML (SPA au lieu de l’API) : ApiError BAD_RESPONSE', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response('<!doctype html><html></html>', { status: 200, headers: { 'content-type': 'text/html' } }),
+      ),
+    )
+    await expect(api('/me')).rejects.toMatchObject({
+      status: 502,
+      code: 'BAD_RESPONSE',
+      message: 'Réponse inattendue du serveur. Réessaie dans un instant.',
+    })
+  })
+
+  it('200 non vide et pas du JSON, sans content-type fiable : ApiError BAD_RESPONSE', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response('pas du json', { status: 200, headers: { 'content-type': 'application/json' } })),
+    )
+    await expect(api('/me')).rejects.toMatchObject({ status: 502, code: 'BAD_RESPONSE' })
+  })
+
+  it('200 au corps vide : résout (PUT d’inscription côté admin)', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 200 })))
+    await expect(api('/admin/editions/current/registrations/3', { method: 'PUT' })).resolves.toBeUndefined()
+  })
+
+  it('503 JSON UNAVAILABLE (nginx pendant un redéploiement) : ApiError avec le message', async () => {
+    vi.stubGlobal(
+      'fetch',
+      respond(503, { error: 'UNAVAILABLE', message: 'Le serveur redémarre, réessaie dans un instant.' }),
+    )
+    await expect(api('/me')).rejects.toMatchObject({
+      status: 503,
+      code: 'UNAVAILABLE',
+      message: 'Le serveur redémarre, réessaie dans un instant.',
+    })
+  })
+
   it('erreur réseau : ApiError status 0', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
     await expect(api('/x')).rejects.toMatchObject({ status: 0, code: 'NETWORK' })

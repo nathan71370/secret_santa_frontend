@@ -40,7 +40,17 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
 
   if (res.status === 204) return undefined as T
-  const body: unknown = await res.json().catch(() => null)
+  const text = await res.text().catch(() => '')
+  let body: unknown = null
+  let parsed = false
+  if (text) {
+    try {
+      body = JSON.parse(text)
+      parsed = true
+    } catch {
+      /* corps non JSON : traité plus bas selon le statut */
+    }
+  }
 
   if (res.status === 401) {
     const login = field(body, 'loginUrl') ?? DEFAULT_LOGIN_URL
@@ -50,7 +60,12 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (!res.ok) {
     throw new ApiError(res.status, field(body, 'error') ?? 'HTTP_ERROR', field(body, 'message') ?? `Erreur ${res.status}.`, body)
   }
-  return body as T
+  // Un 2xx doit être du JSON (ou vide) : du HTML signale que /api est retombé sur la SPA.
+  const html = (res.headers.get('content-type') ?? '').includes('text/html')
+  if (text && (!parsed || html)) {
+    throw new ApiError(502, 'BAD_RESPONSE', 'Réponse inattendue du serveur. Réessaie dans un instant.')
+  }
+  return (text ? body : undefined) as T
 }
 
 export function json(method: string, data?: unknown): RequestInit {
