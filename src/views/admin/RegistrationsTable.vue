@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import PlayerAvatar from '@/components/PlayerAvatar.vue'
 import type { DirectoryEntry } from '@/api/types'
 
-const props = defineProps<{ rows: DirectoryEntry[]; disabled: boolean }>()
+const props = defineProps<{ rows: DirectoryEntry[]; disabled: boolean; pending?: ReadonlySet<number> }>()
 const emit = defineEmits<{ change: [playerId: number, value: boolean | null] }>()
 
 const options: { value: boolean | null; label: string }[] = [
@@ -34,14 +34,14 @@ const counts = computed(() => ({
           <span class="email">{{ r.email }}</span>
         </div>
         <span v-if="r.answeredByAdmin" class="by-admin" title="Réponse saisie par l'admin">par toi</span>
-        <div class="segmented" role="group" :aria-label="`Participation de ${r.pseudo}`">
+        <div class="segmented" role="group" :aria-label="`Participation de ${r.pseudo}`" :aria-busy="pending?.has(r.playerId) || undefined">
           <button
             v-for="o in options"
             :key="String(o.value)"
             type="button"
             :class="{ on: r.registration === o.value }"
             :aria-pressed="r.registration === o.value"
-            :disabled="disabled"
+            :disabled="disabled || pending?.has(r.playerId)"
             @click="r.registration !== o.value && emit('change', r.playerId, o.value)"
           >
             {{ o.label }}

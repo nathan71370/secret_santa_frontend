@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import CountdownClock from '@/components/CountdownClock.vue'
 import EditionForm from './admin/EditionForm.vue'
@@ -33,6 +33,8 @@ const busy = ref(false)
 const error = ref('')
 /** Échec de l'annuaire SSO : affiché dans sa section, sans masquer l'édition. */
 const directoryError = ref('')
+/** Lignes dont la réponse est en cours d'envoi : leurs boutons restent désactivés. */
+const pendingRows = reactive(new Set<number>())
 const flash = ref('')
 
 const confirmDraw = ref(false)
@@ -114,6 +116,8 @@ async function onPatch(data: { budgetEur: number; deadline: string }) {
 }
 
 async function onRegistration(playerId: number, value: boolean | null) {
+  if (pendingRows.has(playerId)) return
+  pendingRows.add(playerId)
   const row = directory.value.find((r) => r.playerId === playerId)
   const previous = row ? { registration: row.registration, answeredByAdmin: row.answeredByAdmin } : null
   if (row) Object.assign(row, { registration: value, answeredByAdmin: value !== null })
@@ -124,6 +128,8 @@ async function onRegistration(playerId: number, value: boolean | null) {
   } catch (e) {
     if (row && previous) Object.assign(row, previous)
     fail(e, 'Réponse non enregistrée.')
+  } finally {
+    pendingRows.delete(playerId)
   }
 }
 
@@ -254,7 +260,7 @@ onMounted(load)
           <div v-if="directoryError" class="row">
             <button type="button" class="btn btn--ghost btn--sm" @click="loadDirectory">Réessayer</button>
           </div>
-          <RegistrationsTable v-else :rows="directory" :disabled="busy || edition.status !== 'open'" @change="onRegistration" />
+          <RegistrationsTable v-else :rows="directory" :pending="pendingRows" :disabled="busy || edition.status !== 'open'" @change="onRegistration" />
         </section>
 
         <!-- Mails -->
