@@ -9,3 +9,10 @@ import './styles/tokens.css'
 import './styles/base.css'
 
 createApp(App).use(createPinia()).use(router).mount('#app')
+
+// PWA : service worker prudent (assets hashés + page hors-ligne), prod uniquement.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {})
+  })
+}
