@@ -60,6 +60,23 @@ export interface MailRow {
   mailError: string | null
 }
 
+/** Fiche vue par l'admin, pour repérer les doublons. */
+export interface AdminPlayer {
+  playerId: number
+  pseudo: string
+  email: string
+  avatarUrl: string | null
+  /** Reliée à un compte SSO ; sinon, venue d'un import. */
+  linked: boolean
+  years: number[]
+}
+
+export interface MergeReport {
+  registrations: number
+  assignments: number
+  gifts: number
+}
+
 export interface SkippedLine {
   line: number
   reason: string

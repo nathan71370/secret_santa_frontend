@@ -1,5 +1,16 @@
 import { api, json } from './client'
-import type { DirectoryEntry, Edition, Gift, ImportReport, MailRow, Me, PlayerRef, Profile } from './types'
+import type {
+  AdminPlayer,
+  DirectoryEntry,
+  Edition,
+  Gift,
+  ImportReport,
+  MailRow,
+  Me,
+  MergeReport,
+  PlayerRef,
+  Profile,
+} from './types'
 
 export const getMe = () => api<Me>('/me')
 
@@ -26,4 +37,7 @@ export const cancelDraw = (deadline: string) => api<Edition>('/admin/editions/cu
 export const getMails = () => api<MailRow[]>('/admin/editions/current/mails')
 export const resendMail = (playerId: number) =>
   api<{ mailStatus: string }>(`/admin/editions/current/mails/${playerId}/resend`, json('POST', {}))
+export const listAllPlayers = () => api<AdminPlayer[]>('/admin/players')
+export const mergePlayer = (from: number, into: number) =>
+  api<MergeReport>(`/admin/players/${from}/merge`, json('POST', { into }))
 export const importLegacy = (form: FormData) => api<ImportReport>('/admin/import', { method: 'POST', body: form })

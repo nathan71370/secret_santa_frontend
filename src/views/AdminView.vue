@@ -5,6 +5,7 @@ import CountdownClock from '@/components/CountdownClock.vue'
 import EditionForm from './admin/EditionForm.vue'
 import { editionChanges } from './admin/editionChanges'
 import LegacyImport from './admin/LegacyImport.vue'
+import PlayerMerge from './admin/PlayerMerge.vue'
 import MailStatusTable from './admin/MailStatusTable.vue'
 import RegistrationsTable from './admin/RegistrationsTable.vue'
 import { ApiError } from '@/api/client'
@@ -278,6 +279,11 @@ onMounted(load)
       <section class="card stack">
         <h2>Importer un ancien tirage</h2>
         <LegacyImport />
+      </section>
+
+      <section class="card stack">
+        <h2>Fusionner des doublons</h2>
+        <PlayerMerge />
       </section>
     </template>
 
