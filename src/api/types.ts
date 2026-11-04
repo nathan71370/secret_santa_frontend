@@ -3,6 +3,8 @@ export type EditionStatus = 'open' | 'drawn' | 'failed'
 export interface Me {
   playerId: number
   pseudo: string
+  /** URL absolue servie par limperiam-auth ; null sans photo. */
+  avatarUrl: string | null
   email: string
   isAdmin: boolean
 }
@@ -10,6 +12,7 @@ export interface Me {
 export interface PlayerRef {
   playerId: number
   pseudo: string
+  avatarUrl: string | null
 }
 
 export interface Edition {
@@ -35,12 +38,14 @@ export interface Gift {
 export interface Profile {
   playerId: number
   pseudo: string
+  avatarUrl: string | null
   gifts: Gift[]
 }
 
 export interface DirectoryEntry {
   playerId: number
   pseudo: string
+  avatarUrl: string | null
   email: string
   registration: boolean | null
   answeredByAdmin: boolean

@@ -45,7 +45,7 @@ function reveal() {
       </span>
       <span class="face back">
         <span class="eyebrow">Tu offres un cadeau à</span>
-        <PlayerAvatar :pseudo="target.pseudo" size="xl" />
+        <PlayerAvatar :pseudo="target.pseudo" :photo="target.avatarUrl" size="xl" />
         <span class="name">{{ target.pseudo }}</span>
       </span>
     </button>

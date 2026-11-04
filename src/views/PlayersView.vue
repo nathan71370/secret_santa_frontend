@@ -35,7 +35,7 @@ onMounted(async () => {
     <ul v-else class="grid">
       <li v-for="(p, i) in players" :key="p.playerId" :style="{ '--i': i }">
         <RouterLink :to="`/joueurs/${p.playerId}`" class="player">
-          <PlayerAvatar :pseudo="p.pseudo" size="lg" />
+          <PlayerAvatar :pseudo="p.pseudo" :photo="p.avatarUrl" size="lg" />
           <span class="name">{{ p.pseudo }}</span>
         </RouterLink>
       </li>

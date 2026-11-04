@@ -89,7 +89,7 @@ watch(() => props.id, load, { immediate: true })
 
   <section v-else class="stack" style="--gap: 32px">
     <header class="row head">
-      <PlayerAvatar :pseudo="profile.pseudo" size="xl" />
+      <PlayerAvatar :pseudo="profile.pseudo" :photo="profile.avatarUrl" size="xl" />
       <div class="stack who" style="--gap: 6px">
         <p class="eyebrow">{{ isMine ? 'Mon profil' : 'Profil' }}</p>
         <h1>{{ profile.pseudo }}</h1>

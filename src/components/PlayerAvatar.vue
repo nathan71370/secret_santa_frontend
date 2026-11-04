@@ -1,13 +1,35 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { hue, initials } from '@/utils/avatar'
 
-const props = withDefaults(defineProps<{ pseudo: string; size?: 'sm' | 'md' | 'lg' | 'xl' }>(), { size: 'md' })
+const props = withDefaults(
+  defineProps<{ pseudo: string; photo?: string | null; size?: 'sm' | 'md' | 'lg' | 'xl' }>(),
+  { photo: null, size: 'md' },
+)
 const style = computed(() => ({ '--h': String(hue(props.pseudo)) }))
+
+// Les photos sont servies par limperiam-auth, sur une autre origine, et
+// seulement à une session connectée (le cookie SSO part avec la requête de
+// l'image). Une session expirée pendant que la page reste ouverte, ou un SSO
+// injoignable, afficherait sinon une image cassée : on retombe sur les
+// initiales. Mémorisé par URL, pour qu'une nouvelle photo soit retentée.
+const failed = ref<string | null>(null)
+const showPhoto = computed(() => !!props.photo && failed.value !== props.photo)
 </script>
 
 <template>
-  <span class="avatar" :class="`avatar--${size}`" :style="style" aria-hidden="true">{{ initials(pseudo) }}</span>
+  <span class="avatar" :class="`avatar--${size}`" :style="style" aria-hidden="true">
+    <img
+      v-if="showPhoto"
+      :src="photo!"
+      alt=""
+      class="avatar__photo"
+      loading="lazy"
+      decoding="async"
+      @error="failed = photo"
+    />
+    <template v-else>{{ initials(pseudo) }}</template>
+  </span>
 </template>
 
 <style scoped>
@@ -27,6 +49,14 @@ const style = computed(() => ({ '--h': String(hue(props.pseudo)) }))
   letter-spacing: 0.02em;
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
   user-select: none;
+}
+/* Même cercle, même anneau (porté par .avatar) : la photo remplit le disque. */
+.avatar__photo {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
 }
 .avatar--sm { --size: 32px; }
 .avatar--lg { --size: 64px; }

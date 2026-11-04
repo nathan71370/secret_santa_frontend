@@ -18,7 +18,7 @@ const session = useSession()
         <RouterLink v-if="session.me?.isAdmin" to="/admin" class="nav__link">Admin</RouterLink>
       </nav>
       <RouterLink v-if="session.me" :to="`/joueurs/${session.me.playerId}`" class="me" :title="`Mon profil (${session.me.pseudo})`">
-        <PlayerAvatar :pseudo="session.me.pseudo" size="sm" />
+        <PlayerAvatar :pseudo="session.me.pseudo" :photo="session.me.avatarUrl" size="sm" />
         <span class="visually-hidden">Mon profil</span>
       </RouterLink>
     </div>

@@ -28,7 +28,7 @@ const counts = computed(() => ({
     </p>
     <ul class="list">
       <li v-for="r in rows" :key="r.playerId" class="item">
-        <PlayerAvatar :pseudo="r.pseudo" size="sm" />
+        <PlayerAvatar :pseudo="r.pseudo" :photo="r.avatarUrl" size="sm" />
         <div class="who">
           <span class="pseudo">{{ r.pseudo }}</span>
           <span class="email">{{ r.email }}</span>

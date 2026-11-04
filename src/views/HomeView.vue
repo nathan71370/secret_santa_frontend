@@ -152,7 +152,7 @@ onUnmounted(() => {
           <ul v-if="participants.length" class="people">
             <li v-for="p in participants" :key="p.playerId">
               <RouterLink :to="`/joueurs/${p.playerId}`" class="person">
-                <PlayerAvatar :pseudo="p.pseudo" size="sm" />
+                <PlayerAvatar :pseudo="p.pseudo" :photo="p.avatarUrl" size="sm" />
                 <span>{{ p.pseudo }}</span>
               </RouterLink>
             </li>
