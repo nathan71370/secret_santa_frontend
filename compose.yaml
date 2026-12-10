@@ -8,8 +8,8 @@ services:
     networks:
       - traefik
 
-    # Même hôte que le backend. Le routeur du backend (`PathPrefix(/api)`,
-    # priorité 100) passe avant celui-ci : tout ce qui n'est pas /api arrive ici.
+    # Même hôte que le backend. Le routeur du backend (`/api` et `/auth/`,
+    # priorité 100) passe avant celui-ci : tout le reste arrive ici.
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.secret-santa-frontend.rule=Host(`${SANTA_HOST:-santa.limperiam.com}`)"

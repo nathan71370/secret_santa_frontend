@@ -4,6 +4,7 @@ import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import GiftCard from '@/components/GiftCard.vue'
 import GiftForm from '@/components/GiftForm.vue'
 import PlayerAvatar from '@/components/PlayerAvatar.vue'
+import SignOutForm from '@/components/SignOutForm.vue'
 import { ApiError } from '@/api/client'
 import { deleteGift, getProfile } from '@/api/endpoints'
 import type { Gift, Profile } from '@/api/types'
@@ -118,6 +119,10 @@ watch(() => props.id, load, { immediate: true })
       Note ici les cadeaux que tu as reçus au fil des Secret Santa : ça aidera tes futurs lutins.
     </p>
 
+    <footer v-if="isMine" class="row account">
+      <SignOutForm />
+    </footer>
+
     <ConfirmDialog
       :open="toDelete !== null"
       title="Supprimer ce cadeau ?"
@@ -146,4 +151,5 @@ watch(() => props.id, load, { immediate: true })
 .gifts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 18px; }
 .span-all { grid-column: 1 / -1; }
 .quote { overflow-wrap: anywhere; }
+.account { justify-content: flex-end; }
 </style>

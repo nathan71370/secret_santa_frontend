@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, api, setRedirect } from './client'
+import { ApiError, api, loginUrl, setRedirect } from './client'
 
 function respond(status: number, body?: unknown) {
   return vi.fn().mockResolvedValue(
@@ -48,16 +48,25 @@ describe('api', () => {
     await expect(api('/x', { method: 'DELETE' })).resolves.toBeUndefined()
   })
 
-  it('401 redirige vers le login SSO avec next=URL courante', async () => {
-    vi.stubGlobal('fetch', respond(401, { error: 'NOT_AUTHENTICATED', loginUrl: 'https://auth.test/login' }))
-    await expect(api('/me')).rejects.toMatchObject({ status: 401 })
-    expect(redirect).toHaveBeenCalledWith(`https://auth.test/login?next=${encodeURIComponent(window.location.href)}`)
+  it('401 : part vers /auth/login avec next = chemin courant', async () => {
+    window.history.replaceState(null, '', '/joueurs/3?onglet=cadeaux#haut')
+    vi.stubGlobal('fetch', respond(401, { error: 'NOT_AUTHENTICATED' }))
+    await expect(api('/me')).rejects.toMatchObject({ status: 401, code: 'NOT_AUTHENTICATED' })
+    expect(redirect).toHaveBeenCalledWith(`/auth/login?next=${encodeURIComponent('/joueurs/3?onglet=cadeaux#haut')}`)
+    window.history.replaceState(null, '', '/')
   })
 
-  it('401 sans loginUrl utilise le login par défaut', async () => {
+  it("401 : l'adresse de connexion ne vient jamais de la réponse", async () => {
+    vi.stubGlobal('fetch', respond(401, { error: 'NOT_AUTHENTICATED', loginUrl: 'https://evil.test/login' }))
+    await expect(api('/me')).rejects.toBeInstanceOf(ApiError)
+    expect(redirect).toHaveBeenCalledTimes(1)
+    expect(redirect.mock.calls[0]![0]).toBe('/auth/login?next=%2F')
+  })
+
+  it('401 sans corps JSON : même redirection', async () => {
     vi.stubGlobal('fetch', respond(401, null))
     await expect(api('/me')).rejects.toBeInstanceOf(ApiError)
-    expect(redirect.mock.calls[0]![0]).toMatch(/^https:\/\/auth\.limperiam\.com\/login\?next=/)
+    expect(redirect.mock.calls[0]![0]).toBe('/auth/login?next=%2F')
   })
 
   it('les autres erreurs portent code et message du backend', async () => {
@@ -110,5 +119,14 @@ describe('api', () => {
   it('erreur réseau : ApiError status 0', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
     await expect(api('/x')).rejects.toMatchObject({ status: 0, code: 'NETWORK' })
+  })
+})
+
+describe('loginUrl', () => {
+  it('garde chemin, requête et ancre, jamais l’origine', () => {
+    expect(loginUrl({ pathname: '/admin', search: '?x=1&y=é', hash: '#bas' })).toBe(
+      `/auth/login?next=${encodeURIComponent('/admin?x=1&y=é#bas')}`,
+    )
+    expect(loginUrl({ pathname: '/', search: '', hash: '' })).toBe('/auth/login?next=%2F')
   })
 })

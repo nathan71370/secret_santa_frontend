@@ -8,8 +8,9 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   server: {
-    // Le backend tourne en local avec PUBLIC_ORIGIN=http://localhost:5173.
-    proxy: { '/api': 'http://localhost:8080' },
+    // Le backend tourne en local avec APP_URL=http://localhost:5173. Sign-in
+    // routes (/auth/) live on the backend too: same origin, like /api.
+    proxy: { '/api': 'http://localhost:8080', '/auth/': 'http://localhost:8080' },
   },
   test: {
     environment: 'jsdom',

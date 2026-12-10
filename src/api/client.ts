@@ -1,4 +1,12 @@
-export const DEFAULT_LOGIN_URL = 'https://auth.limperiam.com/login'
+/** Sign-in and sign-out are routes of the backend, on this very origin. */
+export const LOGIN_PATH = '/auth/login'
+export const LOGOUT_PATH = '/auth/logout'
+
+/** Sign-in link that comes back to the page being viewed (path only: the backend refuses anything else). */
+export function loginUrl(location: Pick<Location, 'pathname' | 'search' | 'hash'> = window.location): string {
+  const next = `${location.pathname}${location.search}${location.hash}`
+  return `${LOGIN_PATH}?next=${encodeURIComponent(next)}`
+}
 
 export class ApiError extends Error {
   constructor(
@@ -53,8 +61,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
 
   if (res.status === 401) {
-    const login = field(body, 'loginUrl') ?? DEFAULT_LOGIN_URL
-    redirect(`${login}?next=${encodeURIComponent(window.location.href)}`)
+    redirect(loginUrl())
     throw new ApiError(401, 'NOT_AUTHENTICATED', 'Connexion requise.', body)
   }
   if (!res.ok) {
