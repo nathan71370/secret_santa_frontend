@@ -8,6 +8,7 @@ import type {
   MailRow,
   Me,
   MergeReport,
+  Participant,
   PlayerRef,
   Profile,
 } from './types'
@@ -19,16 +20,19 @@ export const setRegistration = (participating: boolean) =>
   api<Edition>('/editions/current/registration', json('PUT', { participating }))
 export const getMyTarget = () => api<PlayerRef>('/editions/current/my-target')
 
-export const listPlayers = () => api<PlayerRef[]>('/players')
+export const setGiftBought = (bought: boolean) =>
+  api<Edition>('/editions/current/gift-bought', json('PUT', { bought }))
+
+export const listPlayers = () => api<Participant[]>('/players')
 export const getProfile = (id: number) => api<Profile>(`/players/${id}`)
 export const createGift = (form: FormData) => api<Gift>('/me/gifts', { method: 'POST', body: form })
 export const updateGift = (id: number, form: FormData) => api<Gift>(`/me/gifts/${id}`, { method: 'PUT', body: form })
 export const deleteGift = (id: number) => api<void>(`/me/gifts/${id}`, { method: 'DELETE' })
 
 export const getDirectory = () => api<DirectoryEntry[]>('/admin/sso-users')
-export const createEdition = (data: { budgetEur: number; deadline: string }) =>
+export const createEdition = (data: { budgetEur: number; deadline: string; revealAt: string }) =>
   api<Edition>('/admin/editions', json('POST', data))
-export const patchEdition = (data: { budgetEur?: number; deadline?: string }) =>
+export const patchEdition = (data: { budgetEur?: number; deadline?: string; revealAt?: string }) =>
   api<Edition>('/admin/editions/current', json('PATCH', data))
 export const setRegistrationFor = (playerId: number, participating: boolean | null) =>
   api<void>(`/admin/editions/current/registrations/${playerId}`, json('PUT', { participating }))

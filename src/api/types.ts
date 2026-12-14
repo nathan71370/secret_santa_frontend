@@ -15,6 +15,12 @@ export interface PlayerRef {
   avatarUrl: string | null
 }
 
+/** A line of the participants page. */
+export interface Participant extends PlayerRef {
+  /** They confirmed that their gift for this edition is bought. */
+  giftBought: boolean
+}
+
 export interface Edition {
   year: number
   budgetEur: number
@@ -26,6 +32,10 @@ export interface Edition {
   participants: PlayerRef[]
   myRegistration: boolean | null
   imported: boolean
+  /** When the gifts are handed over; null when not set. */
+  revealAt: string | null
+  /** Whether I confirmed my gift; null when I have none to give. */
+  myGiftBought: boolean | null
 }
 
 export interface Gift {

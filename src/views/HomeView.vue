@@ -4,7 +4,7 @@ import CountdownClock from '@/components/CountdownClock.vue'
 import PlayerAvatar from '@/components/PlayerAvatar.vue'
 import RevealCard from '@/components/RevealCard.vue'
 import { ApiError } from '@/api/client'
-import { getCurrentEdition, getMyTarget, setRegistration } from '@/api/endpoints'
+import { getCurrentEdition, getMyTarget, setGiftBought, setRegistration } from '@/api/endpoints'
 import type { Edition, PlayerRef } from '@/api/types'
 import { useSession } from '@/stores/session'
 import { formatDateTime } from '@/utils/datetime'
@@ -64,6 +64,18 @@ async function answer(participating: boolean) {
       closed.value = true
       void refresh()
     }
+  } finally {
+    saving.value = false
+  }
+}
+
+async function markBought(bought: boolean) {
+  saving.value = true
+  error.value = ''
+  try {
+    edition.value = await setGiftBought(bought)
+  } catch (e) {
+    error.value = e instanceof ApiError ? e.message : "Ton cadeau n'a pas été enregistré."
   } finally {
     saving.value = false
   }
@@ -167,6 +179,24 @@ onUnmounted(() => {
         <template v-if="target && session.me">
           <h1>Le tirage a parlé</h1>
           <RevealCard :target="target" :year="edition.year" :player-id="session.me.playerId" />
+          <div v-if="edition.myGiftBought !== null" class="gift stack">
+            <p v-if="edition.revealAt" class="muted">Révélation le <strong>{{ formatDateTime(edition.revealAt) }}</strong></p>
+            <button
+              type="button"
+              class="btn bought"
+              :class="edition.myGiftBought ? 'btn--primary' : 'btn--ghost'"
+              :aria-pressed="edition.myGiftBought"
+              :disabled="saving"
+              @click="markBought(!edition.myGiftBought)"
+            >
+              <span aria-hidden="true">{{ edition.myGiftBought ? '✓' : '🎁' }}</span>
+              {{ edition.myGiftBought ? 'Cadeau acheté' : "J'ai acheté mon cadeau" }}
+            </button>
+            <p class="muted hint">
+              <template v-if="edition.myGiftBought">Les autres le voient sur ta photo. Touche encore pour annuler.</template>
+              <template v-else>Les autres verront que ton cadeau est prêt, pas ce que c'est ni pour qui.</template>
+            </p>
+          </div>
         </template>
         <template v-else-if="edition.myRegistration === true">
           <h1>Le tirage a eu lieu</h1>
@@ -195,7 +225,10 @@ onUnmounted(() => {
 .grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 56px); align-items: start; }
 .hero { --gap: 22px; padding-top: 4vh; }
 .lead { font-size: 1.1rem; max-width: 52ch; }
-.lead strong { color: var(--text); }
+.lead strong, .gift strong { color: var(--text); }
+.gift { --gap: 10px; align-items: center; }
+.bought { min-height: 52px; padding: 0 26px; font-size: 1rem; }
+.gift .hint { font-size: 0.9rem; max-width: 40ch; }
 .choices { margin-top: 6px; }
 .choice { min-height: 52px; padding: 0 26px; font-size: 1rem; }
 @media (max-width: 480px) { .choice { flex: 1 1 140px; padding: 0 16px; } }

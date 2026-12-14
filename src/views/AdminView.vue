@@ -102,10 +102,10 @@ async function run(action: () => Promise<unknown>, success: string, fallback: st
   }
 }
 
-const onCreate = (data: { budgetEur: number; deadline: string }) =>
+const onCreate = (data: { budgetEur: number; deadline: string; revealAt: string }) =>
   run(() => createEdition(data), 'Édition créée : l’annonce part à tout le monde.', 'Création impossible.')
 
-async function onPatch(data: { budgetEur: number; deadline: string }) {
+async function onPatch(data: { budgetEur: number; deadline: string; revealAt: string }) {
   if (!edition.value) return
   const changes = editionChanges(edition.value, data)
   if (Object.keys(changes).length === 0) {
@@ -214,7 +214,7 @@ onMounted(load)
       <!-- Pas d'édition -->
       <section v-else-if="!edition" class="card stack">
         <h2>Lancer l'édition {{ new Date().getFullYear() }}</h2>
-        <p class="muted">Un mail d'annonce part à tous les comptes ayant accès à l'app. Relance automatique 48&nbsp;h avant la fin, tirage automatique à l'heure dite.</p>
+        <p class="muted">Un mail d'annonce part à tous les comptes ayant accès à l'app. Relance automatique 48&nbsp;h avant la fin, tirage automatique à l'heure dite. 15&nbsp;jours avant la révélation, un mail demande à chacun si son cadeau est acheté.</p>
         <EditionForm submit-label="Ouvrir les inscriptions" :busy="busy" @submit="onCreate" />
       </section>
 
@@ -232,6 +232,7 @@ onMounted(load)
                 <template v-if="edition.status === 'drawn' && edition.drawnAt">tiré le {{ formatDateTime(edition.drawnAt) }}</template>
                 <template v-else>fin le {{ formatDateTime(edition.deadline) }}</template>
                 · {{ edition.participants.length }} participant{{ edition.participants.length > 1 ? 's' : '' }}
+                <template v-if="edition.revealAt"> · révélation le {{ formatDateTime(edition.revealAt) }}</template>
               </p>
             </div>
             <CountdownClock v-if="edition.status === 'open'" :deadline="edition.deadline" class="clock" />
@@ -241,8 +242,8 @@ onMounted(load)
 
           <template v-if="edition.status !== 'drawn'">
             <EditionForm
-              :key="`${edition.status}-${edition.deadline}-${edition.budgetEur}`"
-              :initial="{ budgetEur: edition.budgetEur, deadline: edition.deadline }"
+              :key="`${edition.status}-${edition.deadline}-${edition.budgetEur}-${edition.revealAt}`"
+              :initial="{ budgetEur: edition.budgetEur, deadline: edition.deadline, revealAt: edition.revealAt }"
               submit-label="Enregistrer"
               :busy="busy"
               @submit="onPatch"
@@ -250,6 +251,17 @@ onMounted(load)
             <div class="row">
               <button type="button" class="btn btn--primary" :disabled="busy" @click="confirmDraw = true">Tirer maintenant</button>
             </div>
+          </template>
+          <template v-else>
+            <p class="muted">La date de révélation reste modifiable. Le mail «&nbsp;plus que 15&nbsp;jours&nbsp;» part 15&nbsp;jours avant, à ceux qui n'ont pas confirmé leur cadeau.</p>
+            <EditionForm
+              :key="`drawn-${edition.revealAt}`"
+              :initial="{ budgetEur: edition.budgetEur, deadline: edition.deadline, revealAt: edition.revealAt }"
+              submit-label="Enregistrer"
+              reveal-only
+              :busy="busy"
+              @submit="onPatch"
+            />
           </template>
         </section>
 
